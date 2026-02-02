@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constant Light | Constant Dark</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700;900&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://js.stripe.com/v3/"></script>
+    
+    <style>
+        :root {
+            --light-bg: #ffffff; --light-text: #000000; --light-accent: #00d4aa;
+            --dark-bg: #000000; --dark-text: #ffffff; --dark-accent: #8b0000;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Raleway', sans-serif; overflow-x: hidden; }
+
+        /* Split Layout Logic */
+        .center-divider {
+            position: fixed; left: 50%; top: 0; width: 4px; height: 100vh;
+            transform: translateX(-50%); z-index: 9999; pointer-events: none;
+            background: linear-gradient(to bottom, var(--light-accent), #888, var(--dark-accent));
+            box-shadow: 0 0 20px rgba(0, 212, 170, 0.5), 0 0 40px rgba(139, 0, 0, 0.5);
+        }
+
+        nav { position: fixed; top: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; z-index: 9998; backdrop-filter: blur(10px); }
+        .nav-light { background: rgba(255, 255, 255, 0.95); padding: 1.5rem; border-bottom: 2px solid var(--light-accent); }
+        .nav-dark { background: rgba(0, 0, 0, 0.95); padding: 1.5rem; border-bottom: 2px solid var(--dark-accent); color: white; }
+
+        .hero { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+        .hero-side { padding: 5rem 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .hero-light { background: var(--light-bg); }
+        .hero-dark { background: var(--dark-bg); color: white; }
+
+        .hero-image { width: 100%; max-width: 400px; height: 300px; background-size: cover; border-radius: 10px; margin-bottom: 2rem; border: 4px solid; }
+        .hero-light .hero-image { border-color: var(--light-accent); background-image: linear-gradient(135deg, #4dd0e1, #00d4aa); }
+        .hero-dark .hero-image { border-color: var(--dark-accent); background-image: linear-gradient(135deg, #b71c1c, #8b0000); }
+
+        .products { display: grid; grid-template-columns: 1fr 1fr; }
+        .products-side { padding: 4rem 2rem; }
+        .products-dark { background: #000; color: white; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; }
+        
+        .product-card { background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; border: 1px solid #333; transition: 0.3s; }
+        .product-card:hover { transform: translateY(-10px); }
+        .product-image { height: 200px; background-color: #222; margin-bottom: 1rem; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;}
+        
+        .product-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; opacity: 0; transition: 0.3s; }
+        .product-card:hover .product-overlay { opacity: 1; }
+
+        .btn { padding: 0.8rem 1.5rem; cursor: pointer; border: none; font-weight: bold; text-transform: uppercase; transition: 0.3s; }
+        .add-cart-btn { width: 100%; background: var(--light-accent); color: black; }
+        .hero-dark .add-cart-btn { background: var(--dark-accent); color: white; }
+        
+        /* Floating Cart UI */
+        #cart-ui {
+            position: fixed; bottom: 20px; right: 20px; z-index: 10000;
+            background: var(--light-accent); color: #000; padding: 1rem 1.5rem;
+            border-radius: 50px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,212,170,0.4); display: flex; align-items: center; gap: 10px;
+        }
+
+        /* Mobile Fixes */
+        @media (max-width: 768px) {
+            .hero, .products { grid-template-columns: 1fr 1fr; }
+            .hero-title { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="center-divider"></div>
+
+<nav>
+    <div class="nav-light"><b>CONSTANT LIGHT</b></div>
+    <div class="nav-dark"><b>CONSTANT DARK</b></div>
+</nav>
+
+<section class="hero">
+    <div class="hero-side hero-light">
+        <div class="hero-image"></div>
+        <h1 class="hero-title">POSITIVITY</h1>
+        <p>Inspirational Designs</p>
+    </div>
+    <div class="hero-side hero-dark">
+        <div class="hero-image"></div>
+        <h1 class="hero-title">REBELLION</h1>
+        <p>Bold Edge Designs</p>
+    </div>
+</section>
+
+<section class="products">
+    <div class="products-side products-light">
+        <div class="product-grid">
+            <div class="product-card" data-product-id="light-01">
+                <div class="product-image">
+                    <div class="product-overlay"><button class="btn view-btn">Quick View</button></div>
+                </div>
+                <h3 class="product-name">Sunshine Vibes</h3>
+                <p class="product-price">$12.99</p>
+                <div class="product-tag" style="display:none">Digital, Light</div>
+                <button class="btn add-cart-btn">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+    <div class="products-side products-dark">
+        <div class="product-grid">
+            <div class="product-card" data-product-id="dark-01">
+                <div class="product-image">
+                    <div class="product-overlay"><button class="btn view-btn">Quick View</button></div>
+                </div>
+                <h3 class="product-name">Chaos Reigns</h3>
+                <p class="product-price">$15.99</p>
+                <div class="product-tag" style="display:none">Gothic, Dark</div>
+                <button class="btn add-cart-btn">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="cart-ui">
+    <i class="fas fa-shopping-cart"></i> Cart (<span id="cart-count">0</span>) $<span id="cart-total">0.00</span>
+</div>
+
+<form name="purchase" method="POST" data-netlify="true" netlify-honeypot="bot-field" style="display:none;">
+    <input type="email" name="email">
+    <input type="text" name="products">
+</form>
+
+<script>
+const stripe = Stripe('pk_test_placeholder'); // Replace with your test key later
+let cart = [];
+
+// ADD TO CART
+document.querySelectorAll('.add-cart-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const product = btn.closest('.product-card');
+        const item = {
+            name: product.querySelector('.product-name').textContent,
+            price: parseFloat(product.querySelector('.product-price').textContent.replace('$', '')),
+            id: product.dataset.productId
+        };
+        cart.push(item);
+        updateCartUI();
+        btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+        setTimeout(() => btn.textContent = 'Add to Cart', 2000);
+    });
+});
+
+function updateCartUI() {
+    const total = cart.reduce((sum, i) => sum + i.price, 0).toFixed(2);
+    document.getElementById('cart-count').textContent = cart.length;
+    document.getElementById('cart-total').textContent = total;
+}
+
+// QUICK VIEW
+document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const product = btn.closest('.product-card');
+        const data = {
+            title: product.querySelector('.product-name').textContent,
+            price: product.querySelector('.product-price').textContent
+        };
+        showModal(data);
+    });
+});
+
+function showModal(data) {
+    const modal = document.createElement('div');
+    modal.style = "position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:20000;display:flex;align-items:center;justify-content:center;color:black;";
+    modal.innerHTML = `
+        <div style="background:white;padding:2rem;border-radius:15px;max-width:400px;text-align:center;">
+            <h2>${data.title}</h2>
+            <h1 style="color:#00d4aa">${data.price}</h1>
+            <p style="margin:1rem 0;">Digital Pack + Apparel Options available.</p>
+            <button class="btn" style="background:black;color:white;width:100%;" onclick="alert('Stripe Setup Required for Checkout')">Checkout Now</button>
+            <button style="margin-top:1rem;border:none;background:none;cursor:pointer;" onclick="this.parentElement.parentElement.remove()">Close</button>
+        </div>`;
+    document.body.appendChild(modal);
+}
+</script>
+
+</body>
+</html>
